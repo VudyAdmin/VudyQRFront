@@ -1,0 +1,121 @@
+<main class="app-shell">
+  <header class="brand vudy-brand-header">
+    <img src="assets/vudy-logo-dark.png" alt="Vudy" class="vudy-logo-main">
+  </header>
+
+  @if (screen() === 'scanner') {
+    <section class="panel scanner-panel">
+      <div class="section-heading">
+        <span class="step">1</span>
+        <div>
+          <h1>Escanear comercio</h1>
+          <p>Apuntá la cámara al código QR del comercio.</p>
+        </div>
+      </div>
+
+      <div class="camera-frame">
+        <video #video autoplay muted playsinline></video>
+        <div class="scan-box"></div>
+      </div>
+
+      @if (error()) {
+        <div class="error">{{ error() }}</div>
+      }
+
+      <button type="button" class="secondary" (click)="startCamera()">
+        Reiniciar cámara
+      </button>
+    </section>
+  }
+
+  @if (screen() === 'amount') {
+    <section class="panel amount-panel">
+      <div class="section-heading">
+        <span class="step">2</span>
+        <div>
+          <h1>Datos del pago</h1>
+          <p>Verificá el comercio y digitá el monto.</p>
+        </div>
+      </div>
+
+      <div class="merchant-card">
+        <div class="merchant-header">
+          <div class="merchant-icon">🏪</div>
+          <div class="merchant-copy">
+            <small>Comercio</small>
+            <strong>{{ merchant() }}</strong>
+          </div>
+        </div>
+
+        <div class="wallet-block">
+          <small>Wallet destino</small>
+          <code>{{ wallet() }}</code>
+        </div>
+
+        <button type="button" class="back-scanner" (click)="scanAgain()">
+          ← Volver a escanear QR
+        </button>
+      </div>
+
+      <div class="amount-box">
+        <small>Monto</small>
+        <div class="amount-value">
+          <span>$</span>
+          <strong>{{ formattedAmount() }}</strong>
+          <span class="currency">{{ currency() }}</span>
+        </div>
+      </div>
+
+      <div class="keypad">
+        @for (key of keys; track key) {
+          <button type="button" (click)="press(key)">
+            @if (key === 'back') {
+              ⌫
+            } @else {
+              {{ key }}
+            }
+          </button>
+        }
+      </div>
+
+      @if (error()) {
+        <div class="error">{{ error() }}</div>
+      }
+
+      <button
+        type="button"
+        class="pay"
+        [disabled]="!canPay() || loading()"
+        (click)="pay()"
+      >
+        @if (loading()) {
+          Preparando pago...
+        } @else {
+          <img src="assets/vudy-logo-light.png" alt="Vudy" class="vudy-logo-button">
+          <span>Pagar</span>
+        }
+      </button>
+    </section>
+  }
+</main>
+
+@if (modal()) {
+  <div class="modal-backdrop">
+    <div class="payment-modal">
+      <button
+        type="button"
+        class="modal-close"
+        aria-label="Cerrar"
+        (click)="closeModal()"
+      >
+        ×
+      </button>
+
+      <iframe
+        #paymentFrame
+        title="Vudy payment"
+        allow="clipboard-read; clipboard-write; payment; web-share"
+      ></iframe>
+    </div>
+  </div>
+}
